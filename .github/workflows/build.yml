@@ -1,21 +1,46 @@
+
 name: Build APK
+
 on: [push, workflow_dispatch]
+
 permissions:
   contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - run: unzip -o SouravLiveTV.zip -d project
+
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
+        with:
+          distribution: temurin
+          java-version: 17
+
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.9' }
+        with:
+          gradle-version: '8.9'
+
       - run: gradle -p project assembleDebug
+
+      - name: Prepare APK
+        run: |
+          cp project/app/build/outputs/apk/debug/app-debug.apk SouravLiveTV.apk
+
       - name: Publish APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp project/app/build/outputs/apk/debug/app-debug.apk SouravLiveTV.apk
-          gh release create "build-${{ github.run_number }}" SouravLiveTV.apk --title "SouravLiveTV build ${{ github.run_number }}" --latest
+          gh release create "build-${{ github.run_number }}" SouravLiveTV.apk \
+            --title "SouravLiveTV build ${{ github.run_number }}" \
+            --latest
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SouravLiveTV-APK
+          path: SouravLiveTV.apk
+          retention-days: 30
