@@ -1,0 +1,20 @@
+name: Build V2
+on:
+  push:
+    branches: [feature/v2]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o SouravLiveTV-v2.zip -d project
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - run: gradle -p project testDebugUnitTest assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SouravLiveTV-v2-apk
+          path: project/app/build/outputs/apk/debug/*.apk
